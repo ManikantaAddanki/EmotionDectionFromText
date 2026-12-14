@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · EmotionSense ML{% endblock %}
+
+{% block content %}
+<section class="hero-row">
+  <div>
+    <h1>Emotion Detection from Text</h1>
+    <p class="muted">
+      Classify any sentence into <strong>Happiness</strong>, <strong>Sadness</strong>,
+      <strong>Anger</strong>, <strong>Fear</strong>, or <strong>Surprise</strong> using TF-IDF + scikit-learn.
+    </p>
+  </div>
+  {% if metadata %}
+    <div class="model-chip">
+      <span class="chip-label">Active Model</span>
+      <strong>{{ metadata.best_model }}</strong>
+      {% set best = metadata.evaluation_results[0] %}
+      <span class="muted">Acc {{ "%.1f"|format(best.accuracy * 100) }}% · F1 {{ "%.3f"|format(best.f1_macro) }}</span>
+    </div>
+  {% endif %}
+</section>
+
+<section class="grid-layout">
+  <div class="card">
+    <h2>Analyze Text</h2>
+    <form method="post" action="{{ url_for('dashboard') }}" class="form-stack" id="analyze-form">
+      <label class="field">
+        <span>Enter a sentence or paragraph</span>
+        <textarea
+          id="emotion-input"
+          name="text"
+          rows="4"
+          placeholder="Type something like: I am very happy today!"
+          required
+        >{{ input_text }}</textarea>
+      </label>
+
+      <div class="actions-row">
+        <button type="submit" class="btn btn-primary">Detect Emotion</button>
+        <button type="button" class="btn btn-ghost" id="clear-input-btn">Clear</button>
+      </div>
+    </form>
+
+    <div class="presets-block">
+      <span class="presets-label">Quick baseline test cases:</span>
+      <div class="presets-row">
+        {% for sample_text, expected in baseline_cases %}
+          <button
+            type="button"
+            class="preset-chip"
+            data-sample="{{ sample_text }}"
+            title="Expected: {{ expected }}"
+          >
+            {{ sample_text }}
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Prediction Result</h2>
+    {% if result %}
+      {% set meta = emotion_meta.get(result.emotion, {"badge": "default", "icon": "✨", "desc": ""}) %}
+      <div class="result-banner badge-{{ meta.badge }}">
+        <div class="result-icon">{{ meta.icon }}</div>
+        <div>
+          <div class="result-label">{{ result.emotion }}</div>
+          <div class="result-desc">{{ meta.desc }}</div>
+        </div>
+        {% if result.confidence is not none %}
+          <div class="result-conf">{{ "%.1f"|format(result.confidence * 100) }}%</div>
+        {% endif %}
+      </div>
+
+      <p class="processed-line">
+        <span class="muted">Preprocessed tokens:</span>
+        <code>{{ result.processed_text }}</code>
+      </p>
+
+      {% if result.probabilities %}
+        <div class="prob-list">
+          {% for label, prob in result.probabilities.items() %}
+            {% set bar_meta = emotion_meta.get(label, {"badge": "default"}) %}
+            <div class="prob-row">
+              <div class="prob-meta">
+                <span>{{ label }}</span>
+                <span>{{ "%.2f"|format(prob * 100) }}%</span>
+              </div>
+              <div class="prob-track">
+                <div class="prob-fill badge-{{ bar_meta.badge }}" style="width: {{ (prob * 100)|round(2) }}%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">Probability scores are not available for this classifier.</p>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <p>Submit any sentence on the left or pick a quick baseline test case to inspect predicted emotion and class probabilities.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card history-card">
+  <div class="history-header">
+    <h2>Recent Predictions</h2>
+    {% if history %}
+      <form method="post" action="{{ url_for('clear_history') }}" class="inline-form">
+        <button type="submit" class="btn btn-ghost btn-sm">Clear History</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if history %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Text</th>
+            <th>Emotion</th>
+            <th>Confidence</th>
+            <th>Time (UTC)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in history %}
+            {% set h_meta = emotion_meta.get(item.predicted_emotion, {"badge": "default", "icon": ""}) %}
+            <tr>
+              <td>{{ item.input_text }}</td>
+              <td><span class="emotion-pill badge-{{ h_meta.badge }}">{{ h_meta.icon }} {{ item.predicted_emotion }}</span></td>
+              <td>{% if item.confidence is not none %}{{ "%.1f"|format(item.confidence * 100) }}%{% else %}N/A{% endif %}</td>
+              <td class="muted">{{ item.created_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No predictions saved yet for your account.</p>
+  {% endif %}
+</section>
+
+<script>
+  document.querySelectorAll('.preset-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const textarea = document.getElementById('emotion-input');
+      textarea.value = btn.getAttribute('data-sample') || '';
+      textarea.focus();
+    });
+  });
+
+  const clearBtn = document.getElementById('clear-input-btn');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      const textarea = document.getElementById('emotion-input');
+      textarea.value = '';
+      textarea.focus();
+    });
+  }
+</script>
+{% endblock %}

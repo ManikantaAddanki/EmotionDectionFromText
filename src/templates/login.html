@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Login · EmotionSense ML{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+  <div class="card auth-card">
+    <div class="card-header">
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in to classify text emotions and view your prediction history.</p>
+    </div>
+
+    <form method="post" action="{{ url_for('login', next=request.args.get('next')) }}" class="form-stack">
+      <label class="field">
+        <span>Username or Email</span>
+        <input
+          type="text"
+          name="identifier"
+          value="{{ identifier }}"
+          placeholder="e.g. alex or alex@example.com"
+          autocomplete="username"
+          required
+        >
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input
+          type="password"
+          name="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        >
+      </label>
+
+      <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+    </form>
+
+    <p class="auth-footer">
+      Don't have an account?
+      <a href="{{ url_for('register') }}">Create one now</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

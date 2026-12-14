@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Register · EmotionSense ML{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+  <div class="card auth-card">
+    <div class="card-header">
+      <h1>Create an account</h1>
+      <p class="muted">Register to access the 5-class Emotion Detection workspace.</p>
+    </div>
+
+    <form method="post" action="{{ url_for('register') }}" class="form-stack">
+      <label class="field">
+        <span>Username</span>
+        <input
+          type="text"
+          name="username"
+          value="{{ form_data.username }}"
+          placeholder="3-32 characters (letters, numbers, . _ -)"
+          autocomplete="username"
+          required
+        >
+      </label>
+
+      <label class="field">
+        <span>Email Address</span>
+        <input
+          type="email"
+          name="email"
+          value="{{ form_data.email }}"
+          placeholder="you@example.com"
+          autocomplete="email"
+          required
+        >
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input
+          type="password"
+          name="password"
+          placeholder="Minimum 6 characters"
+          autocomplete="new-password"
+          required
+        >
+      </label>
+
+      <label class="field">
+        <span>Confirm Password</span>
+        <input
+          type="password"
+          name="confirm_password"
+          placeholder="Re-enter password"
+          autocomplete="new-password"
+          required
+        >
+      </label>
+
+      <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+    </form>
+
+    <p class="auth-footer">
+      Already registered?
+      <a href="{{ url_for('login') }}">Sign in</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

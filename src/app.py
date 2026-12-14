@@ -110,11 +110,22 @@ def login_required(view: Callable[..., Any]) -> Callable[..., Any]:
 
 
 def create_app(
-    db_path: Path = DEFAULT_DB_PATH,
-    model_dir: Path = DEFAULT_MODEL_DIR,
+    db_path: Optional[Path] = None,
+    model_dir: Optional[Path] = None,
     testing: bool = False,
 ) -> Flask:
     """Create and configure the Flask Emotion Detection web application."""
+    resolved_db_path = Path(
+        db_path
+        if db_path is not None
+        else os.environ.get("DATABASE_PATH", str(DEFAULT_DB_PATH))
+    )
+    resolved_model_dir = Path(
+        model_dir
+        if model_dir is not None
+        else os.environ.get("MODEL_DIR", str(DEFAULT_MODEL_DIR))
+    )
+
     app = Flask(
         __name__,
         template_folder=str(SRC_DIR / "templates"),
@@ -122,8 +133,8 @@ def create_app(
     )
     app.config.update(
         SECRET_KEY=_load_or_create_secret_key() if not testing else "test-secret-key",
-        DB_PATH=Path(db_path),
-        MODEL_DIR=Path(model_dir),
+        DB_PATH=resolved_db_path,
+        MODEL_DIR=resolved_model_dir,
         TESTING=testing,
     )
 
